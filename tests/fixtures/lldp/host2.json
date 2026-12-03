@@ -1,0 +1,55 @@
+{
+  "lldp": {
+    "interface": {
+      "eth1": {
+        "via": "LLDP",
+        "rid": "1",
+        "age": "0 day, 00:01:40",
+        "chassis": {
+          "leaf2": {
+            "id": {
+              "type": "mac",
+              "value": "aa:c1:ab:44:e7:17"
+            },
+            "descr": "Alpine Linux v3.22 Linux 7.2.12-orbstack-00394-gbecdd6130068 #1 SMP PREEMPT Thu Oct 22 22:17:17 UTC 2026 aarch64",
+            "mgmt-ip": [
+              "172.20.20.2",
+              "3fff:172:20:20::2"
+            ],
+            "mgmt-iface": [
+              "2",
+              "2"
+            ],
+            "capability": [
+              {
+                "type": "Bridge",
+                "enabled": false
+              },
+              {
+                "type": "Router",
+                "enabled": true
+              },
+              {
+                "type": "Wlan",
+                "enabled": false
+              },
+              {
+                "type": "Station",
+                "enabled": false
+              }
+            ]
+          }
+        },
+        "port": {
+          "id": {
+            "type": "mac",
+            "value": "aa:c1:ab:76:84:95"
+          },
+          "descr": "eth3",
+          "ttl": "120"
+        }
+      }
+    }
+  }
+}
+

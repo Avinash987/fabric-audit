@@ -1,0 +1,157 @@
+{
+  "lldp": {
+    "interface": [
+      {
+        "eth2": {
+          "via": "LLDP",
+          "rid": "3",
+          "age": "0 day, 00:02:09",
+          "chassis": {
+            "spine2": {
+              "id": {
+                "type": "mac",
+                "value": "aa:c1:ab:f8:c0:62"
+              },
+              "descr": "Alpine Linux v3.22 Linux 7.2.12-orbstack-00394-gbecdd6130068 #1 SMP PREEMPT Thu Oct 22 22:17:17 UTC 2026 aarch64",
+              "mgmt-ip": [
+                "172.20.20.4",
+                "3fff:172:20:20::4"
+              ],
+              "mgmt-iface": [
+                "2",
+                "2"
+              ],
+              "capability": [
+                {
+                  "type": "Bridge",
+                  "enabled": false
+                },
+                {
+                  "type": "Router",
+                  "enabled": true
+                },
+                {
+                  "type": "Wlan",
+                  "enabled": false
+                },
+                {
+                  "type": "Station",
+                  "enabled": false
+                }
+              ]
+            }
+          },
+          "port": {
+            "id": {
+              "type": "mac",
+              "value": "aa:c1:ab:f8:c0:62"
+            },
+            "descr": "eth1",
+            "ttl": "120"
+          }
+        }
+      },
+      {
+        "eth1": {
+          "via": "LLDP",
+          "rid": "1",
+          "age": "0 day, 00:02:10",
+          "chassis": {
+            "spine1": {
+              "id": {
+                "type": "mac",
+                "value": "aa:c1:ab:d5:13:b7"
+              },
+              "descr": "Alpine Linux v3.22 Linux 7.2.12-orbstack-00394-gbecdd6130068 #1 SMP PREEMPT Thu Oct 22 22:17:17 UTC 2026 aarch64",
+              "mgmt-ip": [
+                "172.20.20.3",
+                "3fff:172:20:20::3"
+              ],
+              "mgmt-iface": [
+                "2",
+                "2"
+              ],
+              "capability": [
+                {
+                  "type": "Bridge",
+                  "enabled": false
+                },
+                {
+                  "type": "Router",
+                  "enabled": true
+                },
+                {
+                  "type": "Wlan",
+                  "enabled": false
+                },
+                {
+                  "type": "Station",
+                  "enabled": false
+                }
+              ]
+            }
+          },
+          "port": {
+            "id": {
+              "type": "mac",
+              "value": "aa:c1:ab:d5:13:b7"
+            },
+            "descr": "eth1",
+            "ttl": "120"
+          }
+        }
+      },
+      {
+        "eth3": {
+          "via": "LLDP",
+          "rid": "2",
+          "age": "0 day, 00:02:10",
+          "chassis": {
+            "host1": {
+              "id": {
+                "type": "mac",
+                "value": "aa:c1:ab:28:24:ec"
+              },
+              "descr": "Alpine Linux v3.20 Linux 7.2.12-orbstack-00394-gbecdd6130068 #1 SMP PREEMPT Thu Oct 22 22:17:17 UTC 2026 aarch64",
+              "mgmt-ip": [
+                "172.20.20.5",
+                "3fff:172:20:20::5"
+              ],
+              "mgmt-iface": [
+                "2",
+                "2"
+              ],
+              "capability": [
+                {
+                  "type": "Bridge",
+                  "enabled": false
+                },
+                {
+                  "type": "Router",
+                  "enabled": true
+                },
+                {
+                  "type": "Wlan",
+                  "enabled": false
+                },
+                {
+                  "type": "Station",
+                  "enabled": false
+                }
+              ]
+            }
+          },
+          "port": {
+            "id": {
+              "type": "mac",
+              "value": "aa:c1:ab:28:24:ec"
+            },
+            "descr": "eth1",
+            "ttl": "120"
+          }
+        }
+      }
+    ]
+  }
+}
+

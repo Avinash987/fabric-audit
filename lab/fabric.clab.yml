@@ -12,7 +12,7 @@ topology:
     linux:
       exec: #   runs inside each node right after it starts
         - apk add -q lldpd #   install lldpd (Alpine's package manager)
-        - lldpd #   start the LLDP daemon
+        - lldpd -I 'eth*,!eth0' #   start LLDP on cable ports only (eth0 = mgmt network, not a cable)
 
   nodes: # only what's different per node
     spine1:
