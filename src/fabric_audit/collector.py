@@ -56,7 +56,28 @@ def parse_neighbors(device: str, data: dict) -> list[Link]:
         Don't trust the lab you're auditing.
     Then make tests/test_collector.py pass.
     """
-    raise NotImplementedError("TODO: parse_neighbors")
+    # A. The neighbor list. empty.json has no "interface" key: no neighbors, not an error.
+    neighbors = data["lldp"][0].get("interface", [])
+
+    links = []
+    for neighbor in neighbors:
+        local_port = neighbor["name"]
+
+        # C. Management port: never a fabric cable, even if the lab forgets lldpd -I.
+        if local_port == "eth0":
+            continue
+
+        # B. One Link per neighbor: this end, then the far end.
+        links.append(
+            Link(
+                interface_a={"device": device, "port": local_port},
+                interface_b={
+                    "device": neighbor["chassis"][0]["name"][0]["value"],
+                    "port": neighbor["port"][0]["descr"][0]["value"],
+                },
+            )
+        )
+    return links
 
 
 def dedupe(links: Iterable[Link]) -> list[Link]:
