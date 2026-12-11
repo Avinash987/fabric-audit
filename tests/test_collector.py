@@ -93,7 +93,7 @@ def test_management_port_is_not_a_cable():
 def test_no_neighbors_gives_no_links():
     # TODO: empty.json is `{"lldp": [{}]}`. Which key is missing?
     #       Call parse_neighbors on it and assert the result.
-    assert parse_neighbors("empty", load("empty"))
+    assert parse_neighbors("empty", load("empty")) == []
 
 
 # ---------------------------------------------------------------------------
