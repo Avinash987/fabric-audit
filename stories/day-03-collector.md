@@ -184,6 +184,9 @@ In `json` it's a **key** (`"chassis": {"spine1": {...}}`). In `json0` it's a val
 | `set(cable(...))` for a one-cable set | `set()` iterates its argument, so it splits the key tuple into its two ends | One-item set literal: `{cable(...)}` |
 | `assert parse_neighbors(empty)` to check "no links" | Asserts the result is **non-empty**; a correct `[]` is falsy and fails | `assert x` checks truthiness, not correctness. Compare with `== []` |
 | Eth0 test **renamed** the real neighbor instead of adding a copy | A parser that drops everything would still pass | A filter test needs a survivor: one kept, one dropped |
+| Wrote `assert all(a != "eth0" or b != "eth0" ...)` | `or` passes when only ONE end isn't eth0, so `host1:eth0 ↔ leaf1:eth3` slips through | "Neither end is X" = `a != X and b != X` (De Morgan) |
+| Put `orb ... docker exec` in front of `uv run uvicorn` instead of in `FABRIC_AUDIT_EXEC` | Docker looked for a container named `uv` | The exec prefix is config the collector puts before each **node**; the server runs on the Mac |
+| Assumed "containers Up" = lab working | After a VM restart Docker restarts containers, but containerlab's `exec:` (which starts lldpd) only runs at deploy | Lab looks Up but lldpd is dead → redeploy with `--reconfigure` |
 | Indexed json0 like json: `data["lldp"]["interface"]`, `tmp.name` | `lldp` is a list in json0, and dicts use `["name"]`, not attributes | Write the path from the real file; dot access is for objects like Pydantic models |
 
 ---
@@ -277,6 +280,9 @@ In `json` it's a **key** (`"chassis": {"spine1": {...}}`). In `json0` it's a val
 - **PortID vs PortDescr:** `port.descr`. PortID is the neighbor's MAC, while descr is the port name the plan uses. (Closes the Day 2 open question.)
 - **eth0, parser guard or trust the lab:** guard in the parser too, as a second layer of protection. `lldpd -I` is the first filter, but an audit tool shouldn't depend on the lab being set up right: if a lab ever runs without `-I`, management-port "cables" must not get into `/observed`.
 - **One node fails, so 502 instead of a partial answer:**
+  - **Why 502, not 500:** our API is the gateway between the client and the nodes. Our code didn't crash; an upstream it needs (lldpd in a node) didn't answer. 500 = "my code broke", 502 = "what's behind me broke". The code tells on-call where to look.
+  - **Why no partial list:** the audit compares `/observed` with the plan. If leaf2 silently drops out, the audit reports its 3 cables as missing and someone checks cabling that's fine. The real problem is a config/daemon issue. A missing cable must mean "not cabled", never "couldn't look".
+  - **Seen for real on 2026-12-11:** after a VM restart, `/observed` gave 502 `spine1: unable to connect to socket /run/lldpd/lldpd.socket`. A skip-the-broken-node collector would have returned 200 with 0 links.
 
 ---
 

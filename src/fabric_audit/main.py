@@ -18,8 +18,8 @@ def observed_links() -> list[Link]:
     try:
         return collect_from_lab()
     except CollectorError as e:
-        # TODO(learn): is 502 right? And why not just skip the broken node and
-        # return what the other nodes said? Write your answer in the story notes.
+        # 502, not 500: our code is fine, a node we depend on didn't answer.
+        # No partial list: a missing cable must mean "not cabled", never "couldn't look".
         raise HTTPException(status_code=502, detail=str(e)) from e
 
 
