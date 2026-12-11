@@ -34,9 +34,9 @@ def test_leaf_reports_its_cables():
     pytest.skip("TODO")
 
 
-def test_single_neighbor_shape():
-    # TODO: host1.json has ONE neighbor, and its JSON shape differs from leaf1.json.
-    #       What Link should it give?
+def test_single_neighbor():
+    # TODO: host1.json has ONE neighbor. With json0 its shape matches leaf1.json
+    #       (a list with one item). What Link should it give?
     pytest.skip("TODO")
 
 
@@ -49,7 +49,7 @@ def test_management_port_is_not_a_cable():
 
 
 def test_no_neighbors_gives_no_links():
-    # TODO: empty.json
+    # TODO: empty.json is `{"lldp": [{}]}`. Which key is missing?
     pytest.skip("TODO")
 
 

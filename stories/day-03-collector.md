@@ -40,7 +40,7 @@ By the end I can explain:
 - what a **fixture** (saved real output) is, and why it beats a hand-written fake
 - how FastAPI **dependency injection** lets a test swap the real lab for saved data
 - why an audit tool should **fail loudly** instead of returning a partial answer
-- how to handle input whose **shape changes** (one item vs many vs none)
+- how to handle input whose **shape changes** (one item vs many vs none), and how picking a stable format (`json0`) avoids the problem
 
 ---
 
@@ -59,7 +59,7 @@ By the end I can explain:
 
 **Already done for you (plumbing: read it, don't rebuild it):**
 - [x] Day 2 decision applied: `lldpd -I 'eth*,!eth0'` in `fabric.clab.yml`, so `eth0` noise is stopped at the source
-- [x] Real samples saved in `tests/fixtures/lldp/`: all 6 nodes (after the `eth0` fix), plus `empty.json`
+- [x] Real samples saved in `tests/fixtures/lldp/`: all 6 nodes (after the `eth0` fix), plus `empty.json`. **Re-saved with `-f json0` on 2026-12-10** (see Design decisions)
 - [x] `collector.py` runner (`subprocess` + `docker exec`, failures become `CollectorError`) and `load_topology` (node list read from `fabric.clab.yml`, PyYAML added)
 - [x] `collect()` glue, and `GET /observed` wired through a FastAPI dependency
 - [x] Whole-fabric tests: saved lab == plan, and the endpoint returns 6 links. **These are your finish line.**
@@ -95,7 +95,7 @@ Try to answer each one by **looking at real output**, not by guessing.
 
 **The data**
 - Your Day 2 open question: is the neighbor's port **name** (`eth1`) in `PortID` or `PortDescr`? Would a real Arista or Cisco switch send it the same way?
-- Compare `leaf1.json` (3 neighbors), `host1.json` (1) and `empty.json` (0). Is `interface` always the same type? What happens to your parser if it isn't?
+- lldpcli has two JSON formats, `json` and `json0`. Run both on one node. Which one keeps the same shape for 0, 1 and 3 neighbors? What would a parser for the other one have to do?
 - Right after a deploy, one node may report no neighbors at all. Is that a bug or timing? (Hint: how often does lldpd send?)
 
 **Normalizing**
@@ -114,7 +114,7 @@ Try to answer each one by **looking at real output**, not by guessing.
 <details>
 <summary>The command errors</summary>
 
-`lldpcli` takes its options **before** the command: `lldpcli -f json show neighbors`.
+`lldpcli` takes its options **before** the command: `lldpcli -f <format> show neighbors`. The fixtures use `json0`.
 </details>
 
 <details>
@@ -124,15 +124,15 @@ Check `port.id.type`. lldpd on Linux sends a MAC as the id and the name in `port
 </details>
 
 <details>
-<summary>The parser crashes on host1 but not leaf1</summary>
+<summary>json0: lists everywhere</summary>
 
-lldpcli changes shape: no neighbors gives `{"lldp": {}}`, one gives a **dict** `{"eth1": {...}}`, and many give a **list** of one-key dicts. Turn them all into one shape first, then loop.
+In `json0` almost every value is a **list**, even when it can only ever hold one item, so expect `[0]` a lot. Ask of each list: "can this have more than one item?" One case is still special: compare `empty.json` with `host1.json`. Which key is missing?
 </details>
 
 <details>
 <summary>Where is the neighbor's name?</summary>
 
-`"chassis": {"spine1": {...}}`: the neighbor's name is the **key**, not a value.
+In `json` it's a **key** (`"chassis": {"spine1": {...}}`). In `json0` it's a value, under a `name` field. Look inside `chassis`.
 </details>
 
 ---
@@ -165,6 +165,11 @@ lldpcli changes shape: no neighbors gives `{"lldp": {}}`, one gives a **dict** `
   - host1 (1 neighbor): a single **dict**, not a list of one
   - empty.json: `"lldp": {}`, so the `interface` key **doesn't exist** and `["interface"]` raises KeyError
 - So the parser must normalize: missing → `[]`, dict → `[dict]`, list → as is.
+- **Then I found `-f json0`** (lldpd's stable format), which has **one shape** for every count: `lldp` is a list, `interface` is always a list, and names are `name` fields, not keys. With no neighbors it's `{"lldp": [{}]}`: the `interface` key is still missing.
+- json0 paths (write them from `host1.json`):
+  - local port: _TODO_
+  - neighbor name: _TODO_
+  - neighbor port name: _TODO_
 
 ---
 
@@ -172,7 +177,8 @@ lldpcli changes shape: no neighbors gives `{"lldp": {}}`, one gives a **dict** `
 
 | Mistake | Why it's wrong | Lesson |
 |---|---|---|
-| | | |
+| Ran the ticket's `lldpcli show neighbors -f json` | lldpcli reads options **before** the subcommand: `unknown command from argument 3: -f` | Run the command by hand before writing it into code |
+| Tried `-f json0` without noticing it's a different format from the saved fixtures | Tests on `json` fixtures + live `json0` = green CI, broken `/observed` | Fixtures and live code must use the **same command**. Changing the command means re-saving the fixtures |
 
 ---
 
@@ -218,7 +224,7 @@ lldpcli changes shape: no neighbors gives `{"lldp": {}}`, one gives a **dict** `
 - Exit code `0` = success, anything else = failure. `subprocess.run` **ignores** a failure unless `check=True`.
 - Without it, a down container gives empty stdout (the error goes to **stderr**), `json.loads("")` fails, and I get "did not return JSON". **True, but misleading:** the real cause is hidden in stderr.
 - With it, a non-zero exit **raises `CalledProcessError`** before stdout is used. The runner reads `e.stderr`: "leaf2: No such container…". The error names the real cause.
-- ⚠️ The dangerous case: a command prints valid empty JSON `{"lldp": {}}` and then fails. Without `check=True` that's 0 links and **200 OK**. Once neighbors' LLDP entries age out (TTL 120 s), Day 4 says "leaf2: 3 cables missing" and someone gets sent to the floor. **The cables were fine; the collector was broken.**
+- ⚠️ The dangerous case: a command prints valid empty JSON (`{"lldp": [{}]}`) and then fails. Without `check=True` that's 0 links and **200 OK**. Once neighbors' LLDP entries age out (TTL 120 s), Day 4 says "leaf2: 3 cables missing" and someone gets sent to the floor. **The cables were fine; the collector was broken.**
 - 💡 An audit tool must never let "I couldn't look" pass as "there's nothing there". Fail loudly.
 
 **Q6 · `FileNotFoundError` and `TimeoutExpired`**
@@ -261,6 +267,7 @@ lldpcli changes shape: no neighbors gives `{"lldp": {}}`, one gives a **dict** `
 ---
 
 ### 🧱 Design decisions (and why)
+- **`-f json0`, not `-f json`:** `json` collapses one-item lists, so `interface` comes back as a list, a dict or missing depending on the neighbor count. `json0` is lldpd's stable format: always lists, so the parser handles one shape and won't break when a node gains or loses a neighbor. Cost: more `[0]` indexing, and the fixtures had to be re-saved.
 - **PortID vs PortDescr:** `port.descr`. PortID is the neighbor's MAC, while descr is the port name the plan uses. (Closes the Day 2 open question.)
 - **eth0, parser guard or trust the lab:** guard in the parser too, as a second layer of protection. `lldpd -I` is the first filter, but an audit tool shouldn't depend on the lab being set up right: if a lab ever runs without `-I`, management-port "cables" must not get into `/observed`.
 - **One node fails, so 502 instead of a partial answer:**

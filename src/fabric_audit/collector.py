@@ -47,12 +47,13 @@ def parse_neighbors(device: str, data: dict) -> list[Link]:
                   interface_b = the neighbor device and the neighbor's port.
 
     TODO(learn): open tests/fixtures/lldp/*.json and answer these first:
-      - Where is the local port name? The neighbor's name? The neighbor's port NAME?
-        (Your Day 2 open question: PortID or PortDescr?)
-      - Is data["lldp"]["interface"] always the same type? Compare leaf1.json
-        (3 neighbors), host1.json (1 neighbor) and empty.json (none).
-      - eth0 is now silenced at the source (lldpd -I in fabric.clab.yml). Should the
-        parser ALSO reject eth0, or trust the lab? Decide, and note why.
+      - The fixtures are `lldpcli -f json0` output: nearly every value is a list.
+        Where is the local port name? The neighbor's name? The neighbor's port NAME?
+        (Decided: the port name comes from descr, not id. id is a MAC.)
+      - Which of those lists can hold more than one item, and which always hold one?
+      - empty.json is {"lldp": [{}]}. Which key is missing, and how do you avoid a KeyError?
+      - Decided: guard against eth0 here too, even though lldpd -I already stops it.
+        Don't trust the lab you're auditing.
     Then make tests/test_collector.py pass.
     """
     raise NotImplementedError("TODO: parse_neighbors")
