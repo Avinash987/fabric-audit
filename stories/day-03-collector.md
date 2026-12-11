@@ -167,9 +167,11 @@ In `json` it's a **key** (`"chassis": {"spine1": {...}}`). In `json0` it's a val
 - So the parser must normalize: missing → `[]`, dict → `[dict]`, list → as is.
 - **Then I found `-f json0`** (lldpd's stable format), which has **one shape** for every count: `lldp` is a list, `interface` is always a list, and names are `name` fields, not keys. With no neighbors it's `{"lldp": [{}]}`: the `interface` key is still missing.
 - json0 paths (write them from `host1.json`):
-  - local port: _TODO_
-  - neighbor name: _TODO_
-  - neighbor port name: _TODO_
+  - local port: `lldp[0].interface[i].name` → `eth1` (a plain string, not wrapped)
+  - neighbor name: `lldp[0].interface[i].chassis[0].name[0].value` → `leaf1`
+  - neighbor port name: `lldp[0].interface[i].port[0].descr[0].value` → `eth3`
+  - `interface` is the only list that really holds many items (one per neighbor), so **that's the loop**. Every other `[0]` always holds exactly one.
+  - Most values are wrapped as `[{"value": ...}]`, but not all (the local `name` isn't). Check each path against the file instead of guessing from a pattern.
 
 ---
 
