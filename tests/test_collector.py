@@ -24,8 +24,7 @@ def fixture_runner(node: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Parser tests: TODO(learn). Replace each pytest.skip with real asserts.
-# Write the assert FIRST, watch it fail, then make it pass.
+# Parser tests: one node's real lldpcli output in, Links out.
 # ---------------------------------------------------------------------------
 def cable(a: str, b: str) -> tuple:
     """The key() of a cable written like the plan: cable("leaf1:eth1", "spine1:eth1")."""
@@ -44,7 +43,7 @@ def keys(links: list[Link]) -> set:
 def test_leaf_reports_its_cables():
     links = parse_neighbors("leaf1", load("leaf1"))
 
-    # TODO: which cables should leaf1 report? Check lab/fabric.clab.yml.
+    # leaf1's three cables from lab/fabric.clab.yml.
     expected = {
         # cable("leaf1:eth?", "spine?:eth?"),
         cable("leaf1:eth1", "spine1:eth1"),
@@ -52,14 +51,14 @@ def test_leaf_reports_its_cables():
         cable("leaf1:eth3", "host1:eth1"),
     }
     assert keys(links) == expected
-    # TODO: one more assert: every Link must start at leaf1. Which field is that?
+    # interface_a is always the reporting node.
     assert all(link.interface_a.device == "leaf1" for link in links)
 
 
 def test_single_neighbor():
     links = parse_neighbors("host1", load("host1"))
 
-    # TODO: host1 has ONE neighbor. Which cable is it? How many Links, exactly?
+    # One neighbor in, exactly one Link out.
     expected = set({cable("host1:eth1", "leaf1:eth3")})
     assert keys(links) == expected
 
@@ -67,8 +66,7 @@ def test_single_neighbor():
 def with_eth0_neighbor() -> dict:
     """host1's real output, plus a fake neighbor heard on the management port."""
     data = copy.deepcopy(load("host1"))
-    # TODO: copy host1's one neighbor entry, change its LOCAL port to eth0, and
-    #       append it next to the original. (Where is the list of neighbors?)]
+    # Append a copy, so the real eth1 neighbor survives: a filter test needs a survivor.
 
     neighbors = data["lldp"][0]["interface"]
     fake = copy.deepcopy(neighbors[0])
@@ -80,8 +78,7 @@ def with_eth0_neighbor() -> dict:
 def test_management_port_is_not_a_cable():
     links = parse_neighbors("host1", with_eth0_neighbor())
 
-    # TODO: what should be left once eth0 is dropped? Also assert that no Link
-    #       has eth0 on either end.
+    # Only host1's real cable is left, and no Link has eth0 on either end.
     expected = set({cable("host1:eth1", "leaf1:eth3")})
     assert keys(links) == expected
     assert all(
@@ -91,8 +88,7 @@ def test_management_port_is_not_a_cable():
 
 
 def test_no_neighbors_gives_no_links():
-    # TODO: empty.json is `{"lldp": [{}]}`. Which key is missing?
-    #       Call parse_neighbors on it and assert the result.
+    # {"lldp": [{}]}: no "interface" key means no neighbors, not an error.
     assert parse_neighbors("empty", load("empty")) == []
 
 

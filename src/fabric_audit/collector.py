@@ -3,7 +3,7 @@ Collect what is actually cabled: ask every node who it hears over LLDP.
 
 Three layers, kept apart on purpose:
   1. Run:   get lldpcli's JSON text out of a node     (lab_runner)       given
-  2. Parse: JSON in, Links out. Pure, no I/O           (parse_neighbors)  TODO
+  2. Parse: JSON in, Links out. Pure, no I/O           (parse_neighbors)  done
   3. Glue:  every node -> parse -> one Link per cable  (collect)          given
 """
 
@@ -18,9 +18,9 @@ import yaml
 
 from fabric_audit.models import Link
 
-# TODO(learn): the exact lldpcli command, as a list of arguments.
-#   Start from the ticket's `lldpcli show neighbors -f json`. Run it in a node
-#   first (orb -m clab sudo docker exec clab-fabric-leaf1 ...). Does it work?
+# Options go BEFORE the subcommand. json0 is lldpd's stable JSON: always lists, so
+# the shape doesn't change with the neighbor count. tests/fixtures/lldp/ must be
+# saved with this same command.
 LLDP_COMMAND: list[str] = ["lldpcli", "-f", "json0", "show", "neighbors"]
 
 # Where the lab topology lives, and how to run a command inside a node.
@@ -46,15 +46,12 @@ def parse_neighbors(device: str, data: dict) -> list[Link]:
     Each Link is: interface_a = this device and its local port,
                   interface_b = the neighbor device and the neighbor's port.
 
-    TODO(learn): open tests/fixtures/lldp/*.json and answer these first:
-      - The fixtures are `lldpcli -f json0` output: nearly every value is a list.
-        Where is the local port name? The neighbor's name? The neighbor's port NAME?
-        (Decided: the port name comes from descr, not id. id is a MAC.)
-      - Which of those lists can hold more than one item, and which always hold one?
-      - empty.json is {"lldp": [{}]}. Which key is missing, and how do you avoid a KeyError?
-      - Decided: guard against eth0 here too, even though lldpd -I already stops it.
-        Don't trust the lab you're auditing.
-    Then make tests/test_collector.py pass.
+    json0 paths (see the story notes):
+      local port       lldp[0].interface[i].name                     (plain string)
+      neighbor name    lldp[0].interface[i].chassis[0].name[0].value
+      neighbor port    lldp[0].interface[i].port[0].descr[0].value   (port.id is a MAC)
+    `interface` is the only list with many items. It's missing when there are no neighbors.
+    eth0 is dropped here as well as by lldpd -I: don't trust the lab you're auditing.
     """
     # A. The neighbor list. empty.json has no "interface" key: no neighbors, not an error.
     neighbors = data["lldp"][0].get("interface", [])
@@ -83,8 +80,8 @@ def parse_neighbors(device: str, data: dict) -> list[Link]:
 def dedupe(links: Iterable[Link]) -> list[Link]:
     """Return one Link per physical cable.
 
-    TODO(learn): LLDP sees each cable from BOTH ends, so leaf1:eth1->spine1:eth1
-    and spine1:eth1->leaf1:eth1 both arrive. Which method on Link already solves this?
+    LLDP sees each cable from BOTH ends. Link.key() is the same for both
+    directions, so a set of seen keys keeps the first report of each cable.
     """
     seen = set()
     result = []
