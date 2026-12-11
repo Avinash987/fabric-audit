@@ -158,6 +158,13 @@ lldpcli changes shape: no neighbors gives `{"lldp": {}}`, one gives a **dict** `
 ---
 
 ### 🔍 What the raw JSON actually looked like
+- Path to the data: `lldp.interface.<local port>.chassis.<neighbor name>`, and the neighbor's port is at `...port.descr`.
+- `port.id` is a **MAC address**, so it's useless for matching the plan. `port.descr` holds the port name (`eth1`).
+- **`lldp.interface` has three shapes:**
+  - leaf1 (3 neighbors): a **list** of one-key dicts
+  - host1 (1 neighbor): a single **dict**, not a list of one
+  - empty.json: `"lldp": {}`, so the `interface` key **doesn't exist** and `["interface"]` raises KeyError
+- So the parser must normalize: missing → `[]`, dict → `[dict]`, list → as is.
 
 ---
 
@@ -254,8 +261,8 @@ lldpcli changes shape: no neighbors gives `{"lldp": {}}`, one gives a **dict** `
 ---
 
 ### 🧱 Design decisions (and why)
-- **PortID vs PortDescr:**
-- **eth0, parser guard or trust the lab:**
+- **PortID vs PortDescr:** `port.descr`. PortID is the neighbor's MAC, while descr is the port name the plan uses. (Closes the Day 2 open question.)
+- **eth0, parser guard or trust the lab:** guard in the parser too, as a second layer of protection. `lldpd -I` is the first filter, but an audit tool shouldn't depend on the lab being set up right: if a lab ever runs without `-I`, management-port "cables" must not get into `/observed`.
 - **One node fails, so 502 instead of a partial answer:**
 
 ---
