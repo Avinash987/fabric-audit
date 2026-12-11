@@ -86,7 +86,14 @@ def dedupe(links: Iterable[Link]) -> list[Link]:
     TODO(learn): LLDP sees each cable from BOTH ends, so leaf1:eth1->spine1:eth1
     and spine1:eth1->leaf1:eth1 both arrive. Which method on Link already solves this?
     """
-    raise NotImplementedError("TODO: dedupe")
+    seen = set()
+    result = []
+    for link in links:
+        if link.key() not in seen:
+            seen.add(link.key())
+            result.append(link)
+
+    return result
 
 
 # ---------------------------------------------------------------------------
