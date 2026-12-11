@@ -21,7 +21,7 @@ from fabric_audit.models import Link
 # TODO(learn): the exact lldpcli command, as a list of arguments.
 #   Start from the ticket's `lldpcli show neighbors -f json`. Run it in a node
 #   first (orb -m clab sudo docker exec clab-fabric-leaf1 ...). Does it work?
-LLDP_COMMAND: list[str] = []
+LLDP_COMMAND: list[str] = ["lldpcli", "-f", "json0", "show", "neighbors"]
 
 # Where the lab topology lives, and how to run a command inside a node.
 # On the Mac the lab runs in the OrbStack VM, so start the API with:
