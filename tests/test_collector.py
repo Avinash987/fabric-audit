@@ -82,8 +82,12 @@ def test_management_port_is_not_a_cable():
 
     # TODO: what should be left once eth0 is dropped? Also assert that no Link
     #       has eth0 on either end.
-    expected = set()
+    expected = set({cable("host1:eth1", "leaf1:eth3")})
     assert keys(links) == expected
+    assert all(
+        link.interface_a.port != "eth0" and link.interface_b.port != "eth0"
+        for link in links
+    )
 
 
 def test_no_neighbors_gives_no_links():
