@@ -1,3 +1,4 @@
+import copy
 import json
 from pathlib import Path
 
@@ -27,29 +28,59 @@ def fixture_runner(node: str) -> str:
 # Parser tests: TODO(learn). Replace each pytest.skip with real asserts.
 # Write the assert FIRST, watch it fail, then make it pass.
 # ---------------------------------------------------------------------------
+def cable(a: str, b: str) -> tuple:
+    """The key() of a cable written like the plan: cable("leaf1:eth1", "spine1:eth1")."""
+    (dev_a, port_a), (dev_b, port_b) = a.split(":"), b.split(":")
+    link = Link(
+        interface_a={"device": dev_a, "port": port_a},
+        interface_b={"device": dev_b, "port": port_b},
+    )
+    return link.key()
+
+
+def keys(links: list[Link]) -> set:
+    return {link.key() for link in links}
+
+
 def test_leaf_reports_its_cables():
-    links = parse_neighbors("leaf1", load("leaf1"))  # noqa: F841
+    links = parse_neighbors("leaf1", load("leaf1"))
+
     # TODO: which cables should leaf1 report? Check lab/fabric.clab.yml.
-    #       Compare link.key() values, not whole objects.
-    pytest.skip("TODO")
+    expected = {
+        # cable("leaf1:eth?", "spine?:eth?"),
+    }
+    assert keys(links) == expected
+    # TODO: one more assert: every Link must start at leaf1. Which field is that?
 
 
 def test_single_neighbor():
-    # TODO: host1.json has ONE neighbor. With json0 its shape matches leaf1.json
-    #       (a list with one item). What Link should it give?
-    pytest.skip("TODO")
+    links = parse_neighbors("host1", load("host1"))
+
+    # TODO: host1 has ONE neighbor. Which cable is it? How many Links, exactly?
+    expected = set()
+    assert keys(links) == expected
+
+
+def with_eth0_neighbor() -> dict:
+    """host1's real output, plus a fake neighbor heard on the management port."""
+    data = copy.deepcopy(load("host1"))
+    # TODO: copy host1's one neighbor entry, change its LOCAL port to eth0, and
+    #       append it next to the original. (Where is the list of neighbors?)
+    return data
 
 
 def test_management_port_is_not_a_cable():
-    # TODO: the saved samples have no eth0 (lldpd -I stops it at the source).
-    #       If you decided the parser should also guard against eth0, build a tiny
-    #       input dict by hand that has an eth0 neighbor and prove it is dropped.
-    #       If you decided to trust the lab, delete this test and say why in your notes.
-    pytest.skip("TODO")
+    links = parse_neighbors("host1", with_eth0_neighbor())
+
+    # TODO: what should be left once eth0 is dropped? Also assert that no Link
+    #       has eth0 on either end.
+    expected = set()
+    assert keys(links) == expected
 
 
 def test_no_neighbors_gives_no_links():
     # TODO: empty.json is `{"lldp": [{}]}`. Which key is missing?
+    #       Call parse_neighbors on it and assert the result.
     pytest.skip("TODO")
 
 
