@@ -2,7 +2,6 @@ import copy
 import json
 from pathlib import Path
 
-import pytest
 import yaml
 from fastapi.testclient import TestClient
 
@@ -48,16 +47,20 @@ def test_leaf_reports_its_cables():
     # TODO: which cables should leaf1 report? Check lab/fabric.clab.yml.
     expected = {
         # cable("leaf1:eth?", "spine?:eth?"),
+        cable("leaf1:eth1", "spine1:eth1"),
+        cable("leaf1:eth2", "spine2:eth1"),
+        cable("leaf1:eth3", "host1:eth1"),
     }
     assert keys(links) == expected
     # TODO: one more assert: every Link must start at leaf1. Which field is that?
+    assert all(link.interface_a.device == "leaf1" for link in links)
 
 
 def test_single_neighbor():
     links = parse_neighbors("host1", load("host1"))
 
     # TODO: host1 has ONE neighbor. Which cable is it? How many Links, exactly?
-    expected = set()
+    expected = set({cable("host1:eth1", "leaf1:eth3")})
     assert keys(links) == expected
 
 
@@ -65,7 +68,11 @@ def with_eth0_neighbor() -> dict:
     """host1's real output, plus a fake neighbor heard on the management port."""
     data = copy.deepcopy(load("host1"))
     # TODO: copy host1's one neighbor entry, change its LOCAL port to eth0, and
-    #       append it next to the original. (Where is the list of neighbors?)
+    #       append it next to the original. (Where is the list of neighbors?)]
+
+    tmp = copy.deepcopy(data["lldp"]["interface"][0])
+    tmp.name = "eth0"
+    data["lldp"]["interface"].append(tmp)
     return data
 
 
@@ -81,7 +88,7 @@ def test_management_port_is_not_a_cable():
 def test_no_neighbors_gives_no_links():
     # TODO: empty.json is `{"lldp": [{}]}`. Which key is missing?
     #       Call parse_neighbors on it and assert the result.
-    pytest.skip("TODO")
+    assert parse_neighbors("empty", load("empty"))
 
 
 # ---------------------------------------------------------------------------

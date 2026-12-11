@@ -179,6 +179,10 @@ In `json` it's a **key** (`"chassis": {"spine1": {...}}`). In `json0` it's a val
 |---|---|---|
 | Ran the ticket's `lldpcli show neighbors -f json` | lldpcli reads options **before** the subcommand: `unknown command from argument 3: -f` | Run the command by hand before writing it into code |
 | Tried `-f json0` without noticing it's a different format from the saved fixtures | Tests on `json` fixtures + live `json0` = green CI, broken `/observed` | Fixtures and live code must use the **same command**. Changing the command means re-saving the fixtures |
+| `set(cable(...))` for a one-cable set | `set()` iterates its argument, so it splits the key tuple into its two ends | One-item set literal: `{cable(...)}` |
+| `assert parse_neighbors(empty)` to check "no links" | Asserts the result is **non-empty**; a correct `[]` is falsy and fails | `assert x` checks truthiness, not correctness. Compare with `== []` |
+| Eth0 test **renamed** the real neighbor instead of adding a copy | A parser that drops everything would still pass | A filter test needs a survivor: one kept, one dropped |
+| Indexed json0 like json: `data["lldp"]["interface"]`, `tmp.name` | `lldp` is a list in json0, and dicts use `["name"]`, not attributes | Write the path from the real file; dot access is for objects like Pydantic models |
 
 ---
 
