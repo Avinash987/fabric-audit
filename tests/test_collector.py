@@ -70,9 +70,10 @@ def with_eth0_neighbor() -> dict:
     # TODO: copy host1's one neighbor entry, change its LOCAL port to eth0, and
     #       append it next to the original. (Where is the list of neighbors?)]
 
-    tmp = copy.deepcopy(data["lldp"]["interface"][0])
-    tmp.name = "eth0"
-    data["lldp"]["interface"].append(tmp)
+    neighbors = data["lldp"][0]["interface"]
+    fake = copy.deepcopy(neighbors[0])
+    fake["name"] = "eth0"
+    neighbors.append(fake)
     return data
 
 
