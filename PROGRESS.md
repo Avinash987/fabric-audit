@@ -6,15 +6,15 @@ _Last updated: 2026-12-11_
 - [x] **FA 01 Repo and CI:** FastAPI `/healthz`, pytest, ruff, GitHub Actions green on `master`. (story: `stories/day-01-kickoff.md`)
 - [x] **FA 02 Data model:** `Device`, `Interface`, `Link` with `key()`, 4 tests. (story: `stories/day-01-kickoff.md`)
 - [x] **FA 03 Lab fabric:** `lab/fabric.clab.yml`, 2 spines, 2 leaves, 2 hosts, FRR + lldpd, neighbors visible. (story: `stories/day-02-virtual-fabric.md`)
+- [x] **FA 04 Collector:** `collector.py` + `GET /observed`, json0 parser, dedupe by `Link.key()`, 10 tests. Live run: 6 cables, 200 OK. (story: `stories/day-03-collector.md`)
 
 ## In progress
-- [ ] **FA 04 Collector** on branch `day-03-collector` (story: `stories/day-03-collector.md`). **Code done 2026-12-11, waiting to merge.**
-  - Done: `parse_neighbors` (json0, eth0 guard), `dedupe` (seen-set of `Link.key()`), 4 parser tests, 10/10 tests green, lint clean, 502 note answered
-  - Live run: `/observed` returned **6 cables, 200 OK**, matching `fabric.clab.yml`
-  - Left: push, CI green, merge to `master`, tick FA 04 Done. Optional: the story's TL;DR (5 things to remember)
+Nothing.
 
 ## Next
-**Ship FA 04:** `git push`, wait for CI to go green on `day-03-collector`, merge to `master`. Then propose FA 05 from `docs/tickets.md`.
+**FA 05 Audit engine:** compare the plan with `/observed`: missing, unexpected, wrong port, swapped pair. New branch from `master`.
+
+Optional leftover: the TL;DR (5 things to remember) in the FA 04 story.
 
 ## Blockers
 None.
@@ -30,7 +30,7 @@ Watch out for:
 - **Python 3.12 pinned, dependencies locked** with `uv.lock`.
 - **The lab runs in the OrbStack VM `clab`** (containerlab needs Linux). That's a fact about my Mac only, so the code reads it from the env var `FABRIC_AUDIT_EXEC` (default: `docker exec`).
 - **Port convention:** `spineX:ethY ↔ leafY:ethX`, so a wrong port stands out.
-- **`eth0` (management network) is silenced at the source** with `lldpd -I 'eth*,!eth0'`, not filtered later.
+- **`eth0` (management network) is silenced at the source** with `lldpd -I 'eth*,!eth0'`.
 - **The node list is read from `fabric.clab.yml`,** never repeated in Python.
 - **Tests never need the lab:** they run on real lldpcli output saved in `tests/fixtures/lldp/`. The live path is checked by hand for now (an integration test comes with FA 07).
 - **`lldpcli -f json0`, not `-f json`:** `json` collapses one-item lists, so `interface` changes shape (list / dict / missing) with the neighbor count. `json0` always uses lists.
