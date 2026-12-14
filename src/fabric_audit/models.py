@@ -43,3 +43,20 @@ class Link(BaseModel):
             end_a, end_b = end_b, end_a
 
         return (end_a, end_b)
+
+
+class Finding(BaseModel):
+    """One problem the audit found: what the plan said vs what the wires say.
+
+    kind          expected (from the plan)   observed (from LLDP)
+    missing       the planned cable          []
+    unexpected    []                         the extra cable
+    wrong_port    the planned cable          the cable as found (one end moved)
+    swapped_pair  the 2 planned cables       the 2 cables as found
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    kind: Literal["missing", "unexpected", "wrong_port", "swapped_pair"]
+    expected: list[Link] = []
+    observed: list[Link] = []
