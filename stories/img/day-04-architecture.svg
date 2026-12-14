@@ -1,0 +1,70 @@
+<svg xml:space="preserve" xmlns="http://www.w3.org/2000/svg" width="1400" height="980" viewBox="0 0 1400 980" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="980" fill="#ffffff"/>
+
+  <!-- frame -->
+  <rect x="20" y="20" width="1360" height="940" rx="18" fill="#f4f4f5" stroke="#71717a" stroke-width="2"/>
+  <text x="44" y="60" font-size="26" font-weight="bold" fill="#27272a">audit(expected, observed) → list[Finding]</text>
+  <rect x="1060" y="40" width="28" height="22" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="2.5"/>
+  <text x="1098" y="57" font-size="17" fill="#92400e" font-weight="bold">= your TODO today</text>
+
+  <!-- inputs -->
+  <rect x="44" y="92" width="620" height="150" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="68" y="128" font-size="21" font-weight="bold" fill="#1e40af">expected  (the plan)</text>
+  <text x="68" y="158" font-size="16" fill="#52525b">load_plan("lab/fabric.clab.yml")   ← given</text>
+  <text x="68" y="186" font-size="16" fill="#52525b">6 cables from  links: endpoints: [...]</text>
+  <text x="68" y="214" font-size="16" fill="#52525b">what SHOULD be cabled</text>
+
+  <rect x="736" y="92" width="620" height="150" rx="14" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="760" y="128" font-size="21" font-weight="bold" fill="#166534">observed  (the wires)</text>
+  <text x="760" y="158" font-size="16" fill="#52525b">GET /observed  ·  collect_from_lab()   ← FA 04</text>
+  <text x="760" y="186" font-size="16" fill="#52525b">one Link per cable, from LLDP</text>
+  <text x="760" y="214" font-size="16" fill="#52525b">what IS cabled</text>
+
+  <g stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)">
+    <line x1="354" y1="244" x2="600" y2="296"/>
+    <line x1="1046" y1="244" x2="800" y2="296"/>
+    <line x1="700" y1="374" x2="700" y2="398"/>
+    <line x1="700" y1="486" x2="700" y2="510"/>
+    <line x1="700" y1="598" x2="700" y2="622"/>
+    <line x1="700" y1="710" x2="700" y2="734"/>
+  </g>
+
+  <!-- step 1 -->
+  <rect x="200" y="298" width="1000" height="76" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="3"/>
+  <text x="224" y="330" font-size="20" font-weight="bold" fill="#92400e">① Compare by key()  →  planned-not-seen   and   seen-not-planned</text>
+  <text x="224" y="356" font-size="16" fill="#52525b">cables have no direction · matched cables are fine and drop out here</text>
+
+  <!-- step 2 -->
+  <rect x="200" y="400" width="1000" height="86" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="3"/>
+  <text x="224" y="432" font-size="20" font-weight="bold" fill="#92400e">② swapped_pair   2 planned + 2 seen over the SAME 4 ports</text>
+  <text x="224" y="458" font-size="16" fill="#52525b">plan: spine1:eth1–leaf1:eth1, spine1:eth2–leaf2:eth1   seen: spine1:eth1–leaf2:eth1, spine1:eth2–leaf1:eth1</text>
+  <text x="224" y="478" font-size="16" fill="#b45309" font-weight="bold">checked FIRST: each half also looks like a wrong port</text>
+
+  <!-- step 3 -->
+  <rect x="200" y="512" width="1000" height="86" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="3"/>
+  <text x="224" y="544" font-size="20" font-weight="bold" fill="#92400e">③ wrong_port   1 planned + 1 seen: one end the same, the other on the same device</text>
+  <text x="224" y="570" font-size="16" fill="#52525b">plan: leaf1:eth3–host1:eth1     seen: leaf1:eth4–host1:eth1</text>
+  <text x="224" y="590" font-size="16" fill="#52525b">same host, same switch, different port</text>
+
+  <!-- step 4 -->
+  <rect x="200" y="624" width="1000" height="86" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="3"/>
+  <text x="224" y="656" font-size="20" font-weight="bold" fill="#92400e">④ leftovers   planned-not-seen → missing     seen-not-planned → unexpected</text>
+  <text x="224" y="682" font-size="16" fill="#52525b">missing: host1 unplugged     unexpected: leaf1:eth4–leaf2:eth4 patched by hand</text>
+  <text x="224" y="702" font-size="16" fill="#52525b">whatever the clever checks didn't claim</text>
+
+  <!-- output -->
+  <rect x="200" y="736" width="1000" height="100" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="2.5"/>
+  <text x="224" y="770" font-size="20" font-weight="bold" fill="#581c87">list[Finding]     kind · expected: list[Link] · observed: list[Link]</text>
+  <text x="224" y="798" font-size="16" fill="#52525b">perfect fabric → []     one real-world fault → exactly ONE finding</text>
+  <text x="224" y="822" font-size="16" fill="#52525b">pure function: lists in, findings out, no I/O, no lab needed in tests</text>
+
+  <!-- next -->
+  <rect x="200" y="862" width="1000" height="66" rx="12" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="224" y="892" font-size="18" font-weight="bold" fill="#4338ca">Next: FA 06 stores findings (Postgres) · FA 07 injects a real swap in the lab · FA 08 GET /findings</text>
+  <text x="224" y="916" font-size="16" fill="#52525b">today's function is the brain they all call</text>
+</svg>
