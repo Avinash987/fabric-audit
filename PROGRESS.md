@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-11_
+_Last updated: 2026-12-14_
 
 ## Done
 - [x] **FA 01 Repo and CI:** FastAPI `/healthz`, pytest, ruff, GitHub Actions green on `master`. (story: `stories/day-01-kickoff.md`)
@@ -9,12 +9,12 @@ _Last updated: 2026-12-11_
 - [x] **FA 04 Collector:** `collector.py` + `GET /observed`, json0 parser, dedupe by `Link.key()`, 10 tests. Live run: 6 cables, 200 OK. (story: `stories/day-03-collector.md`)
 
 ## In progress
-Nothing.
+- [ ] **FA 05 Audit engine** on branch `day-04-audit-engine` (story: `stories/day-04-audit-engine.md`)
+  - Done: `Finding` model, `load_plan()`, finish-line tests (one per kind, checked against a throwaway solution, then deleted), story, diagram
+  - Left (`TODO(learn)`): `audit()`, your own edge-case test, notes, then merge to `master`
 
 ## Next
-**FA 05 Audit engine:** compare the plan with `/observed`: missing, unexpected, wrong port, swapped pair. New branch from `master`.
-
-Optional leftover: the TL;DR (5 things to remember) in the FA 04 story.
+**FA 05:** story task 1, read `tests/test_audit.py` and write in the notes what each test breaks.
 
 ## Blockers
 None.
